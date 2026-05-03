@@ -1,0 +1,207 @@
+---
+title: "Creative Data Visualization"
+format: html
+editor: visual
+---
+
+## Introduction
+
+This project was inspired by the book *Dear Data*. This is a book filled with postcards between authors Giorgia Lupi and Stefanie Posavec. Over the course of a year, each week they logged certain data about their lives, like the number and type of drinks they drank, the number of compliments they received and who the compliments were from, or how many birds they saw that week and what type of bird they were. They sent one postcard each week visualizing their data in a new and creative way. Their intention for this project was to map their life using mundane “human” details and to advocate for the use of slow or analog data collection and visualization methods as a way to foster reflection.
+
+Some examples are pictured below:
+
+```{r}
+library(tidyverse)
+knitr::include_graphics("C:/Users/rdzre/OneDrive/Desktop/creative-data-visualization/images/cdv_example.png")
+```
+
+## Data:
+
+For my project, I chose to log my screen time every day for the past month as a response to the amount of hours I used my brick every day. The “Brick” is a device used to prevent a user from accessing certain apps on their phone. It is a physical cube that requires the user to tap their phone to lock and unlock their apps. My brick is on my fridge:
+
+```{r}
+knitr::include_graphics("C:/Users/rdzre/OneDrive/Desktop/creative-data-visualization/images/brick.jpg")
+```
+
+My sister gifted me a Brick during Christmas, and I’ve been using it consistently over the course of the semester to hopefully lower my screen time. I want to determine whether the time spent with my phone bricked is a significant predictor of screen time of my phone. I also logged the day of the week to see if screen time changed based on day but will not be running any inferential statistics to look into this further.
+
+```{r}
+library(readxl)
+library(tidyverse)
+d <- read_excel("C:/Users/rdzre/OneDrive/Desktop/creative-data-visualization/data/creativedata.xlsx")
+head(d)
+```
+
+**Variables explained:**
+
+screen_mins: Total time per day in minutes.
+
+brick_mins: Total time per day in minutes.
+
+day : Day of the week.
+
+**I am interested in answering the questions:**
+
+RQ1: Is time spent using the brick a significant linear predictor of screen time? 
+
+## Descriptive Statistics:
+
+First, I wanted to see what the median and IQR of screen time was per day. I made a table with these values as well as a box plot to visualize these results.
+
+```{r}
+daystats <- d |>
+  group_by(day) |>
+  summarize(
+    median_screen_mins = median(screen_mins),
+    IQR_screen_mins = IQR(screen_mins)
+  )
+daystats
+```
+
+```{r}
+d$day <- factor(d$day, levels = c("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"))
+
+p1 <- ggplot(d, aes(x = day, y = screen_mins)) + geom_boxplot()
+p1
+```
+
+According to the box plot, it seems like I spend the most time on my phone on Mondays and Thursdays, with Saturday being the day when I spent the least amount of time on my phone.
+
+I also wanted to see if there was any relationship between screen time and brick time, so I plotted a scatter plot.
+
+```{r}
+p2 <- ggplot(d, aes(x = brick_mins, y = screen_mins)) + geom_point()
+p2
+```
+
+It seems like there might be an inverse relationship between brick time and screen time.
+
+## Inferential Statistics
+
+I ran a simple regression and checked for assumptions to answer my research question.
+
+```{r}
+model <- lm(screen_mins ~ brick_mins, d)
+summary(model)
+```
+
+Brick time is a significant linear predictor of screen time (t = -3.642, df = 26, p \< 0.05). For every 1 minute increase in brick time, screen time decreases by 0.09 minutes. This model explains about 31% of the variance in screen time.
+
+I tested assumptions below:
+
+```{r}
+resid <- model$residuals
+fitted <- model$fitted.values
+
+hist(resid,
+     main = "Histogram of Residuals",
+     xlab = "Residual")
+```
+
+The histogram of residuals is approximately normal so t passes the normality assumption.
+
+```{r}
+plot(fitted, resid,
+     pch = 16,
+     main = "Residuals vs Fitted Values",
+     xlab = "Fitted Values",
+     ylab = "Residuals")
+
+abline(h = 0, col = "red", lwd = 2)
+```
+
+The plot of fitted values and residuals passes the linearity assumption because there is approximately the same amount of points above and below the red line, but I don't think it passes the equal variance assumption because a lot of the points are clustered near the end of the x-axis.
+
+**Conclusion:**
+
+Even with a limited data set, I observed a relationship between brick time and screen time. This confirms what I had already thought about the Brick. I feel like it has really helped me reduce my screen time. I think the Brick is quite effective, but it is very expensive, around 60 dollars. It would be interesting to compare different methods of reducing screen time using this data analysis to see if you can see a comparable effect with a cheaper alternative, since many people, especially young people, experience phone addictions but may not have the resources to buy a Brick.
+
+## Creative Visualization
+
+I will make a postcard like the writers of *Dear Data* and give it to my sister, who gifted me my Brick. I don't have a real postcard, so I'm going to draw on a blank card.
+
+This is a photo of the finished card:
+
+```{r}
+knitr::include_graphics("C:/Users/rdzre/OneDrive/Desktop/creative-data-visualization/images/card.png")
+```
+
+On the card I wrote "Back to living," the button that appears when you try to access an app that you bricked. Each cross is a week, with a key for the weeks in the top section of the card. Each line from the intersection of each cross is a day, four days a week since the data was collected over about a month. The length of these lines is the hours of screen time per day. The blue circles connected to the end of these lines is the hours of brick time per day. The key for these parts of the visualization are on the bottom of the card.
+
+The photo below shows how I planned out the card. The grid pattern helped me get the right proportions for the hours of the screen time variable.
+
+```{r}
+knitr::include_graphics("C:/Users/rdzre/OneDrive/Desktop/creative-data-visualization/images/plan.png")
+```
+
+The code below is what I used to group the data by week and transform the minutes for brick time and screen time into hours.
+
+```{r}
+mon <- d |>
+  filter(day == "Monday") |>
+  mutate(
+    brick_hrs = brick_mins/60,
+    screen_hrs = screen_mins/60
+  )
+mon
+```
+
+```{r}
+tues <- d |>
+  filter(day == "Tuesday") |>
+  mutate(
+    brick_hrs = brick_mins/60,
+    screen_hrs = screen_mins/60
+  )
+tues
+```
+
+```{r}
+wed <- d |>
+  filter(day == "Wednesday") |>
+  mutate(
+    brick_hrs = brick_mins/60,
+    screen_hrs = screen_mins/60
+  )
+wed
+```
+
+```{r}
+thurs <- d |>
+  filter(day == "Thursday") |>
+  mutate(
+    brick_hrs = brick_mins/60,
+    screen_hrs = screen_mins/60
+  )
+thurs
+```
+
+```{r}
+fri <- d |>
+  filter(day == "Friday") |>
+  mutate(
+    brick_hrs = brick_mins/60,
+    screen_hrs = screen_mins/60
+  )
+fri
+```
+
+```{r}
+sat <- d |>
+  filter(day == "Saturday") |>
+  mutate(
+    brick_hrs = brick_mins/60,
+    screen_hrs = screen_mins/60
+  )
+sat
+```
+
+```{r}
+sun <- d |>
+  filter(day == "Sunday") |>
+  mutate(
+    brick_hrs = brick_mins/60,
+    screen_hrs = screen_mins/60
+  )
+sun
+```
